@@ -20,7 +20,9 @@ import type {
 } from "./types";
 import { normalizePhone } from "./format";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+export const DATA_DIR =
+  process.env.DATA_DIR ||
+  (process.env.VERCEL ? path.join("/tmp", "alyaman-data") : path.join(process.cwd(), "data"));
 const DB_PATH = path.join(DATA_DIR, "alyaman.db");
 
 declare global {

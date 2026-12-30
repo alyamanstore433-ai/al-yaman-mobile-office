@@ -73,7 +73,10 @@ export async function setSessionCookie(user: UserRecord) {
   cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production" && process.env.ALLOW_INSECURE_COOKIE !== "1" && (process.env.NEXT_PUBLIC_SITE_URL || "").startsWith("https://"),
+    secure:
+      process.env.NODE_ENV === "production" &&
+      process.env.ALLOW_INSECURE_COOKIE !== "1" &&
+      (process.env.VERCEL === "1" || (process.env.NEXT_PUBLIC_SITE_URL || "").startsWith("https://")),
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   });

@@ -3,8 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { PDFDocument } from "pdf-lib";
 
-export const PRIVATE_UPLOADS_DIR = path.join(process.cwd(), "data", "uploads");
-export const PUBLIC_MEDIA_DIR = path.join(process.cwd(), "data", "media");
+const BASE_DATA_DIR =
+  process.env.DATA_DIR ||
+  (process.env.VERCEL ? path.join("/tmp", "alyaman-data") : path.join(process.cwd(), "data"));
+export const PRIVATE_UPLOADS_DIR = path.join(BASE_DATA_DIR, "uploads");
+export const PUBLIC_MEDIA_DIR = path.join(BASE_DATA_DIR, "media");
 
 export const MAX_ORDER_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 export const MAX_FILES_PER_ORDER = 10;

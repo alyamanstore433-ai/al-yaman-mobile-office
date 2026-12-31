@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تأكيد الطلب | مكتب اليمان للموبايل</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo/logo.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <section class="section">
+      <div class="container" style="max-width:660px;">
+        <div class="card text-center">
+          <div style="width:68px;height:68px;border-radius:50%;background:var(--success-bg);color:var(--success-fg);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 16px;">✓</div>
+          <h1 style="font-size:1.65rem;font-weight:800;margin-bottom:8px;">تم استلام طلبك بنجاح.</h1>
+          <p class="form-hint" style="font-size:0.98rem;">يرجى الاحتفاظ برقم الطلب لمتابعة حالة الطلب.</p>
+
+          <div style="background:var(--navy-900);color:#fff;border-radius:12px;padding:20px;margin:22px 0;">
+            <div style="font-size:0.85rem;color:#bfd0e6;">رقم الطلب:</div>
+            <div id="success-order-number" class="ltr" style="font-size:1.85rem;font-weight:800;color:#dfba62;letter-spacing:0.06em;">-</div>
+          </div>
+
+          <div id="success-details" style="text-align:right;margin-bottom:22px;"></div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+            <a id="success-track-link" href="tracking.html" class="btn btn-primary">تتبع طلبك</a>
+            <a id="success-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">إرسال إشعار واتساب للمكتب</a>
+            <a href="order.html" class="btn btn-outline">طلب جديد</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/database.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const orderNumber = params.get("order") || "";
+      const phone = params.get("phone") || "";
+      document.getElementById("success-order-number").textContent = orderNumber || "غير متوفر";
+
+      const trackLink = document.getElementById("success-track-link");
+      if (orderNumber && phone) {
+        trackLink.href = `tracking.html?order=${encodeURIComponent(orderNumber)}&phone=${encodeURIComponent(phone)}`;
+      }
+
+      const settings = await window.YamanDB.getSettings();
+      if (orderNumber && phone) {
+        const order = await window.YamanDB.trackOrder(orderNumber, phone);
+        if (order) {
+          const details = document.getElementById("success-details");
+          details.innerHTML = `
+            <div class="invoice-row"><span>الاسم</span><strong>${window.YamanMain.esc(order.customer_name)}</strong></div>
+            <div class="invoice-row"><span>الخدمة</span><strong>${window.YamanMain.esc(order.service_name)}</strong></div>
+            <div class="invoice-row"><span>المبلغ الإجمالي</span><strong>${window.YamanMain.formatIQD(order.total_amount)}</strong></div>
+            <div class="invoice-row"><span>طريقة الدفع</span><strong>${window.YamanMain.paymentMethodLabel(order.payment_method)}</strong></div>
+            <div class="invoice-row"><span>الحالة</span><span class="badge badge-${order.status}">${window.YamanMain.statusLabel(order.status)}</span></div>
+          `;
+          const waMsg = `السلام عليكم، تم إرسال طلب جديد في ${settings.office_name}\nرقم الطلب: ${order.order_number}\nالخدمة: ${order.service_name}\nالمبلغ: ${window.YamanMain.formatIQD(order.total_amount)}`;
+          document.getElementById("success-wa-link").href = window.YamanMain.toWaUrl(settings.whatsapp, waMsg);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

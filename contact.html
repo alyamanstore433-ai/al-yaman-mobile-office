@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التواصل | مكتب اليمان للموبايل</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo/logo.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>التواصل مع مكتب اليمان للموبايل</h1>
+        <p>يسعدنا استقبال استفساراتكم وطلباتكم هاتفياً أو عبر واتساب أو بزيارة المكتب.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container grid-2">
+        <div class="card" style="display:flex;flex-direction:column;gap:16px;">
+          <h2 class="card-title" style="margin-bottom:0;">معلومات المكتب</h2>
+          <div class="invoice-row"><span>العنوان</span><strong data-office-address>العراق - محافظة الأنبار - الفلوجة - حي الجولان - مقابل جامع أبي أيوب الأنصاري</strong></div>
+          <div class="invoice-row"><span>الهاتف الأول</span><strong class="ltr" data-office-phone>07783550599</strong></div>
+          <div class="invoice-row"><span>الهاتف الثاني</span><strong class="ltr" data-office-phone2>07889884555</strong></div>
+          <div class="invoice-row"><span>ساعات العمل</span><strong data-office-hours>يومياً 9:00 صباحاً - 10:00 مساءً</strong></div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">
+            <a href="#" data-tel-link class="btn btn-primary">اتصل بنا</a>
+            <a href="#" data-wa-link target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">تواصل عبر واتساب</a>
+            <a href="#" data-maps-link target="_blank" rel="noopener noreferrer" class="btn btn-outline">خرائط Google</a>
+          </div>
+        </div>
+
+        <div class="card" style="overflow:hidden;padding:0;">
+          <img src="assets/images/office-hero.jpg" alt="صورة مكتب اليمان للموبايل" style="width:100%;height:100%;min-height:280px;object-fit:cover;" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/database.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

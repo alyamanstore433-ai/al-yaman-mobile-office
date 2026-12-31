@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إتمام عملية الدفع | مكتب اليمان للموبايل</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo/logo.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>إتمام عملية الدفع</h1>
+        <p>اختر وسيلة الدفع الإلكترونية المفضلة لإتمام طلبك عبر البوابة الرسمية عند تفعيل الربط.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:32px;">
+      <div class="container" style="max-width:680px;">
+        <div id="payment-missing" class="card hidden text-center">
+          <h2 style="font-weight:800;margin-bottom:8px;">لم يتم تحديد طلب</h2>
+          <p class="form-hint">يرجى إنشاء طلب جديد أولاً أو فتح صفحة تتبع الطلب.</p>
+          <div class="mt-16"><a href="order.html" class="btn btn-gold">إنشاء طلب جديد</a></div>
+        </div>
+
+        <div id="payment-panel" class="card hidden">
+          <div style="background:var(--navy-900);color:#fff;border-radius:12px;padding:18px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;">
+            <div>
+              <div style="font-size:0.82rem;color:#bfd0e6;">رقم الطلب</div>
+              <div id="pay-order-number" class="ltr" style="font-size:1.35rem;font-weight:800;color:#dfba62;">-</div>
+            </div>
+            <div style="text-align:left;">
+              <div style="font-size:0.82rem;color:#bfd0e6;">المبلغ المطلوب</div>
+              <div id="pay-amount" style="font-size:1.45rem;font-weight:800;color:#fff;">0 IQD</div>
+            </div>
+          </div>
+
+          <div id="payment-status-alert" class="alert alert-info">
+            <strong>أمان الدفع:</strong> لا يقوم هذا الموقع بتخزين أرقام البطاقات أو رمز CVV أبداً. عند تفعيل الربط الرسمي يتم تحويلك مباشرة إلى صفحة مزود الدفع المعتمد فقط.
+          </div>
+
+          <h2 class="card-title">اختر وسيلة الدفع</h2>
+          <div class="pay-method-grid">
+            <button type="button" class="pay-method-card selected" data-method="mastercard">
+              <img src="assets/logo/mastercard.svg" alt="Mastercard" width="110" height="44" />
+              <strong>Mastercard</strong>
+              <span class="form-hint">الدفع ببطاقة ماستركارد عبر البوابة الرسمية</span>
+            </button>
+            <button type="button" class="pay-method-card" data-method="superqi">
+              <img src="assets/logo/superqi.svg" alt="SuperQi" width="110" height="44" />
+              <strong>SuperQi</strong>
+              <span class="form-hint">الدفع عبر محفظة / بطاقة سوبر كي الرسمية</span>
+            </button>
+          </div>
+
+          <div id="payment-message" class="hidden"></div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;">
+            <button type="button" id="pay-proceed-btn" class="btn btn-gold btn-lg btn-block">
+              المتابعة إلى بوابة الدفع الرسمية
+            </button>
+            <button type="button" id="pay-skip-btn" class="btn btn-outline btn-block">
+              تأكيد إرسال الطلب (بانتظار الدفع داخل المكتب / لاحقاً)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/database.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/payment.js"></script>
+</body>
+</html>

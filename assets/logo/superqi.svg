@@ -1,0 +1,6 @@
+<svg width="110" height="44" viewBox="0 0 110 44" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SuperQi">
+  <rect x="0.75" y="0.75" width="108.5" height="42.5" rx="8" fill="#0B192C" stroke="#C8A24A" stroke-width="1.5"/>
+  <circle cx="23" cy="22" r="9" stroke="#DFBA62" stroke-width="2.6"/>
+  <path d="M26 25L31 30" stroke="#DFBA62" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="39" y="27" fill="#FFFFFF" font-family="Cairo, Arial, sans-serif" font-size="14" font-weight="800">SuperQi</text>
+</svg>

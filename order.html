@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>طلب خدمة الطباعة والاستنساخ | مكتب اليمان للموبايل</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo/logo.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header id="site-header" class="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <h1>طلب خدمة الطباعة والاستنساخ</h1>
+        <p>ارفع ملفات PDF أو الصور من هاتفك أو حاسوبك، وعاين السعر الإجمالي بالدينار العراقي مباشرة قبل الإرسال.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:30px;">
+      <div class="container">
+        <form id="order-form" class="order-layout" novalidate>
+          <!-- Right Column: Form -->
+          <div class="card">
+            <div id="order-error" class="alert alert-error hidden" role="alert"></div>
+
+            <!-- 1. Service -->
+            <h2 class="card-title">1. نوع الخدمة ورفع الملفات</h2>
+            <div class="form-grid">
+              <div class="form-group full">
+                <label for="service-select" class="form-label">اختر الخدمة *</label>
+                <select id="service-select" class="select"></select>
+                <span class="form-hint" id="service-note"></span>
+              </div>
+
+              <!-- Uploader -->
+              <div class="form-group full" id="upload-section">
+                <span class="form-label">رفع الملفات (PDF, JPG, JPEG, PNG — حد 25 ميجابايت للملف)</span>
+                <label for="files-input" id="dropzone" class="dropzone">
+                  <input id="files-input" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple class="sr-only-input" />
+                  <div id="dropzone-idle">
+                    <div style="font-size:1.75rem;margin-bottom:6px;color:var(--gold-500);">⬆</div>
+                    <strong>اضغط هنا لاختيار الملفات أو اسحبها وأفلتها</strong>
+                    <div class="form-hint mt-12">يُقرأ عدد صفحات ملفات PDF وتُعرض معاينة الصور تلقائياً</div>
+                  </div>
+                  <div id="dropzone-loading" class="hidden">
+                    <strong>جارٍ قراءة الملفات وحساب عدد الصفحات...</strong>
+                  </div>
+                </label>
+
+                <div class="picker-buttons">
+                  <label for="pdf-only-input" class="btn btn-outline btn-sm">
+                    <span>اختيار ملف PDF مباشرة</span>
+                    <input id="pdf-only-input" type="file" accept=".pdf,application/pdf" multiple class="sr-only-input" />
+                  </label>
+                  <label for="images-only-input" class="btn btn-outline btn-sm">
+                    <span>اختيار صور (JPG / PNG)</span>
+                    <input id="images-only-input" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple class="sr-only-input" />
+                  </label>
+                </div>
+
+                <div id="file-list" class="file-list"></div>
+                <div class="form-hint mt-12" id="total-pages-summary">إجمالي الصفحات المرفوعة: <strong>0</strong> صفحة</div>
+              </div>
+            </div>
+
+            <!-- 2. Print Options -->
+            <h2 class="card-title mt-20" id="print-options-heading">2. خيارات الطباعة</h2>
+            <div class="form-grid" id="print-options-grid">
+              <div class="form-group" id="paper-size-group">
+                <label class="form-label">حجم الورق</label>
+                <div class="choice-grid">
+                  <button type="button" class="choice-btn selected" data-paper="A4">
+                    <span>A4</span><span class="form-hint">قياسي</span>
+                  </button>
+                  <button type="button" class="choice-btn" data-paper="A3">
+                    <span>A3</span><span class="form-hint">كبير</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group" id="print-sides-group">
+                <label class="form-label">وجه الطباعة</label>
+                <div class="choice-grid">
+                  <button type="button" class="choice-btn selected" data-sides="single">
+                    <span>وجه واحد</span>
+                  </button>
+                  <button type="button" class="choice-btn" data-sides="double">
+                    <span>وجهان</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="copies-input" class="form-label">عدد النسخ *</label>
+                <input id="copies-input" type="number" min="1" max="1000" value="1" class="input" />
+              </div>
+
+              <div class="form-group">
+                <label for="manual-pages-input" class="form-label">عدد الصفحات اليدوي (عند عدم رفع PDF أو تعذر قراءته)</label>
+                <input id="manual-pages-input" type="number" min="0" max="50000" value="0" class="input" />
+              </div>
+
+              <div class="form-group" id="page-scope-group">
+                <label for="page-scope-select" class="form-label">نطاق الصفحات</label>
+                <select id="page-scope-select" class="select">
+                  <option value="all">طباعة جميع الصفحات</option>
+                  <option value="range">تحديد صفحات معينة</option>
+                </select>
+              </div>
+
+              <div class="form-group hidden" id="page-range-group">
+                <label for="page-range-input" class="form-label">الصفحات المطلوبة (مثال: 1-10, 15, 20-25)</label>
+                <input id="page-range-input" type="text" class="input ltr" style="text-align:right;" placeholder="1-10, 15" />
+                <span class="form-hint" id="page-range-hint"></span>
+              </div>
+
+              <div class="form-group" id="color-pages-group">
+                <label for="color-pages-input" class="form-label">عدد الصفحات الملونة ضمن الطلب (اختياري للمختلط)</label>
+                <input id="color-pages-input" type="number" min="0" max="50000" value="0" class="input" />
+              </div>
+
+              <div class="form-group" id="photo-size-group" style="display:none;">
+                <label for="photo-size-select" class="form-label">قياس الصورة</label>
+                <select id="photo-size-select" class="select">
+                  <option value="10x15">10×15 سم (شائع)</option>
+                  <option value="13x18">13×18 سم</option>
+                  <option value="A4">A4 فوتوغرافي</option>
+                  <option value="passport">صور معاملات شخصية</option>
+                </select>
+              </div>
+
+              <div class="form-group full" id="extra-options-group">
+                <div class="choice-grid">
+                  <label class="check-row">
+                    <input id="collate-check" type="checkbox" checked />
+                    <span>ترتيب الأوراق تلقائياً</span>
+                  </label>
+                  <label class="check-row" id="staple-label">
+                    <input id="staple-check" type="checkbox" />
+                    <span id="staple-text">تدبيس الملازم (رسوم إضافية)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Customer Info -->
+            <h2 class="card-title mt-20">3. بيانات الزبون (بدون إنشاء حساب)</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="customer-name" class="form-label">الاسم الكامل *</label>
+                <input id="customer-name" type="text" class="input" placeholder="الاسم الكامل" required />
+              </div>
+              <div class="form-group">
+                <label for="customer-phone" class="form-label">رقم الهاتف *</label>
+                <input id="customer-phone" type="tel" class="input ltr" style="text-align:right;" placeholder="077XXXXXXXX" required />
+              </div>
+              <div class="form-group full">
+                <label for="customer-notes" class="form-label">ملاحظات إضافية</label>
+                <textarea id="customer-notes" class="textarea" placeholder="أي ملاحظات خاصة بالتجهيز أو الاستلام..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Left Column: Live Invoice -->
+          <aside class="sticky-box">
+            <div class="card">
+              <h2 class="card-title">الفاتورة الفورية (IQD)</h2>
+              <div id="invoice-breakdown">
+                <div class="invoice-row"><span>اسم الخدمة</span><strong id="inv-service">-</strong></div>
+                <div class="invoice-row"><span>عدد الملفات</span><strong id="inv-files">0</strong></div>
+                <div class="invoice-row"><span>عدد الصفحات</span><strong id="inv-pages">0 صفحة</strong></div>
+                <div class="invoice-row"><span>عدد الأوراق الفعلية</span><strong id="inv-sheets">0 ورقة</strong></div>
+                <div class="invoice-row"><span>عدد النسخ</span><strong id="inv-copies">1</strong></div>
+                <div class="invoice-row"><span>سعر الوحدة</span><strong id="inv-unit-price">0 IQD</strong></div>
+                <div class="invoice-row"><span>تكلفة الطباعة</span><strong id="inv-print-cost">0 IQD</strong></div>
+                <div class="invoice-row"><span>رسوم إضافية</span><strong id="inv-extra-fee">0 IQD</strong></div>
+              </div>
+              <div class="invoice-total">
+                <span>المبلغ الإجمالي</span>
+                <span class="amount" id="inv-total">0 IQD</span>
+              </div>
+              <p class="form-hint mt-12">عند الطباعة على الوجهين تُحسب كل صفحتين كورقة واحدة، وتتحدث الفاتورة مباشرة دون إعادة تحميل الصفحة.</p>
+              <button type="submit" id="submit-order-btn" class="btn btn-gold btn-lg btn-block mt-16">إرسال الطلب والمتابعة للدفع</button>
+            </div>
+          </aside>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/database.js"></script>
+  <script src="js/pricing.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/upload.js"></script>
+  <script src="js/order.js"></script>
+</body>
+</html>

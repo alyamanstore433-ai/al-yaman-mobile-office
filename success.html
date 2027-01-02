@@ -59,12 +59,20 @@
       if (orderNumber && phone) {
         const order = await window.YamanDB.trackOrder(orderNumber, phone);
         if (order) {
+          const isPaid = order.payment_status === "paid" || order.status === "paid";
+          const headingEl = document.querySelector("h1");
+          if (isPaid && headingEl) {
+            headingEl.textContent = "تم دفع مبلغك بنجاح";
+            headingEl.style.color = "var(--success-fg)";
+          }
           const details = document.getElementById("success-details");
           details.innerHTML = `
+            ${isPaid ? `<div class="alert alert-success text-center"><strong>✓ تم دفع مبلغك بنجاح</strong> — تم تأكيد استلام المبلغ بالكامل.</div>` : ""}
             <div class="invoice-row"><span>الاسم</span><strong>${window.YamanMain.esc(order.customer_name)}</strong></div>
             <div class="invoice-row"><span>الخدمة</span><strong>${window.YamanMain.esc(order.service_name)}</strong></div>
             <div class="invoice-row"><span>المبلغ الإجمالي</span><strong>${window.YamanMain.formatIQD(order.total_amount)}</strong></div>
             <div class="invoice-row"><span>طريقة الدفع</span><strong>${window.YamanMain.paymentMethodLabel(order.payment_method)}</strong></div>
+            <div class="invoice-row"><span>حالة الدفع</span><strong>${window.YamanMain.paymentStatusLabel(order.payment_status)}</strong></div>
             <div class="invoice-row"><span>الحالة</span><span class="badge badge-${order.status}">${window.YamanMain.statusLabel(order.status)}</span></div>
           `;
           const waMsg = `السلام عليكم، تم إرسال طلب جديد في ${settings.office_name}\nرقم الطلب: ${order.order_number}\nالخدمة: ${order.service_name}\nالمبلغ: ${window.YamanMain.formatIQD(order.total_amount)}`;

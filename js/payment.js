@@ -28,6 +28,26 @@
   document.getElementById("pay-order-number").textContent = order.order_number;
   document.getElementById("pay-amount").textContent = formattedAmount;
 
+  // إذا كان الدفع مؤكداً فعلياً من الإدارة أو البوابة الرسمية:
+  if (order.payment_status === "paid" || order.status === "paid") {
+    panelEl.innerHTML = `
+      <div class="text-center" style="padding:12px 0;">
+        <div style="width:72px;height:72px;border-radius:50%;background:var(--success-bg);color:var(--success-fg);display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin:0 auto 14px;">✓</div>
+        <h2 style="font-size:1.6rem;font-weight:800;color:var(--success-fg);margin-bottom:8px;">تم دفع مبلغك بنجاح</h2>
+        <p class="form-hint" style="font-size:0.96rem;margin-bottom:18px;">تم تأكيد استلام المبلغ <strong>${window.YamanMain.esc(formattedAmount)}</strong> للطلب رقم <strong class="ltr">${window.YamanMain.esc(order.order_number)}</strong>.</p>
+        <div class="invoice-row" style="text-align:right;"><span>رقم الطلب</span><strong class="ltr">${window.YamanMain.esc(order.order_number)}</strong></div>
+        <div class="invoice-row" style="text-align:right;"><span>المبلغ المدفوع</span><strong>${window.YamanMain.esc(formattedAmount)}</strong></div>
+        <div class="invoice-row" style="text-align:right;"><span>وسيلة الدفع</span><strong>${window.YamanMain.esc(window.YamanMain.paymentMethodLabel(order.payment_method))}</strong></div>
+        <div class="invoice-row" style="text-align:right;"><span>حالة الطلب</span><span class="badge badge-${window.YamanMain.esc(order.status)}">${window.YamanMain.esc(window.YamanMain.statusLabel(order.status))}</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px;">
+          <a href="tracking.html?order=${encodeURIComponent(order.order_number)}&phone=${encodeURIComponent(phone)}" class="btn btn-primary">تتبع حالة طلبك</a>
+          <a href="index.html" class="btn btn-outline">العودة للرئيسية</a>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
   const amountCopyEl = document.getElementById("superqi-amount-copy");
   if (amountCopyEl) amountCopyEl.textContent = formattedAmount;
 

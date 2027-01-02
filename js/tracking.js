@@ -23,7 +23,12 @@
 
     const history = Array.isArray(order.status_history) ? order.status_history : [];
     const esc = window.YamanMain.esc;
+    const isPaid = order.payment_status === "paid" || order.status === "paid";
+    const paidBanner = isPaid
+      ? `<div class="alert alert-success" style="font-size:1rem;text-align:center;"><strong>✓ تم دفع مبلغك بنجاح</strong> — تم تأكيد استلام ${esc(window.YamanMain.formatIQD(order.total_amount))} للطلب رقم <span class="ltr">${esc(order.order_number)}</span>.</div>`
+      : "";
     resultBox.innerHTML = `
+      ${paidBanner}
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--border);">
         <div>
           <div class="form-hint">رقم الطلب</div>

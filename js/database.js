@@ -252,62 +252,18 @@ window.YamanDB = (function () {
     ];
 
     if (client) {
-      // 1. Upsert customer
-      const { data: custRow, error: cErr } = await client
-        .from("customers")
-        .upsert({ full_name: orderPayload.customer_name, phone: cleanPhone, updated_at: now }, { onConflict: "phone" })
-        .select("id")
-        .single();
-      if (cErr) throw cErr;
-
-      // 2. Insert order with price snapshot
-      const { data: orderRow, error: oErr } = await client
-        .from("orders")
-        .insert({
-          order_number: orderNumber,
-          customer_id: custRow.id,
-          customer_name: orderPayload.customer_name,
-          customer_phone: cleanPhone,
-          service_id: orderPayload.service_id,
-          service_name: orderPayload.service_name,
-          service_type: orderPayload.service_type,
-          paper_size: orderPayload.paper_size,
-          print_sides: orderPayload.print_sides,
-          copies: orderPayload.copies,
-          page_scope: orderPayload.page_scope,
-          page_range: orderPayload.page_range || "",
-          total_pages: orderPayload.total_pages,
-          color_pages: orderPayload.color_pages || 0,
-          physical_sheets: orderPayload.physical_sheets,
-          collate: Boolean(orderPayload.collate),
-          staple: Boolean(orderPayload.staple),
-          photo_size: orderPayload.photo_size || "",
-          unit_price_snapshot: orderPayload.unit_price_snapshot,
-          print_cost: orderPayload.print_cost,
-          extra_fee: orderPayload.extra_fee,
-          total_amount: orderPayload.total_amount,
-          payment_method: "unselected",
-          payment_status: "unpaid",
-          status: "new",
-          customer_notes: orderPayload.customer_notes || "",
-          admin_notes: "",
-          status_history: initialHistory,
-        })
-        .select()
-        .single();
-      if (oErr) throw oErr;
-
-      // 3. Upload files to PRIVATE Supabase Storage bucket
+      // 1. Upload files to PRIVATE Supabase Storage bucket first
+      const uploadedItems = [];
+      const tempFolder = `pending-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       for (const item of uploadedFiles || []) {
         const ext = (item.file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
-        const storagePath = `${orderNumber}/${crypto.randomUUID()}.${ext}`;
+        const storagePath = `${tempFolder}/${crypto.randomUUID()}.${ext}`;
         const { error: uErr } = await client.storage.from(cfg.STORAGE_BUCKET || "order-files").upload(storagePath, item.file, {
           contentType: item.file.type || "application/octet-stream",
           upsert: false,
         });
         if (uErr) throw uErr;
-        await client.from("order_items").insert({
-          order_id: orderRow.id,
+        uploadedItems.push({
           file_name: item.file.name,
           file_path: storagePath,
           mime_type: item.file.type || "application/octet-stream",
@@ -316,9 +272,18 @@ window.YamanDB = (function () {
         });
       }
 
-      // 4. Optional notification hook
-      fireNotificationHook("order_created", orderRow);
-      return orderRow;
+      // 2. Create customer + order + order_items atomically via secure RPC
+      const { data: rpcRows, error: rpcErr } = await client.rpc("create_order_public", {
+        p_order: {
+          ...orderPayload,
+          customer_phone: cleanPhone,
+        },
+        p_items: uploadedItems,
+      });
+      if (rpcErr) throw rpcErr;
+      const created = Array.isArray(rpcRows) ? rpcRows[0] : rpcRows;
+      fireNotificationHook("order_created", created);
+      return created;
     }
 
     // Local persistent browser mode (localStorage + IndexedDB for real file blobs)
@@ -431,9 +396,13 @@ window.YamanDB = (function () {
     const cleanPhone = normalizePhone(rawPhone);
     const now = new Date().toISOString();
     if (client) {
-      // In real production, payment status transitions happen strictly via backend webhook.
-      // Here we only record the customer's chosen method in pending state.
-      return { ok: true, mode: "supabase_backend_required" };
+      const { data, error } = await client.rpc("set_order_pending_payment_public", {
+        p_order_number: orderNumber.trim(),
+        p_phone: cleanPhone,
+        p_method: method,
+      });
+      if (error) throw error;
+      return { ok: Boolean(data) };
     }
     const orders = readLocal(STORAGE_KEYS.orders, []);
     const order = orders.find(

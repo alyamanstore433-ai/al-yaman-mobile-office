@@ -46,23 +46,49 @@
 
           <h2 class="card-title">اختر وسيلة الدفع</h2>
           <div class="pay-method-grid">
-            <button type="button" class="pay-method-card selected" data-method="mastercard">
+            <button type="button" class="pay-method-card selected" data-method="superqi">
+              <img src="assets/logo/superqi.svg" alt="SuperQi" width="110" height="44" />
+              <strong>SuperQi (سوبر كي)</strong>
+              <span class="form-hint">امسح رمز QR وحوّل المبلغ عبر سوبر كي</span>
+            </button>
+            <button type="button" class="pay-method-card" data-method="mastercard">
               <img src="assets/logo/mastercard.svg" alt="Mastercard" width="110" height="44" />
               <strong>Mastercard</strong>
               <span class="form-hint">الدفع ببطاقة ماستركارد عبر البوابة الرسمية</span>
             </button>
-            <button type="button" class="pay-method-card" data-method="superqi">
-              <img src="assets/logo/superqi.svg" alt="SuperQi" width="110" height="44" />
-              <strong>SuperQi</strong>
-              <span class="form-hint">الدفع عبر محفظة / بطاقة سوبر كي الرسمية</span>
-            </button>
+          </div>
+
+          <div id="superqi-qr-panel" class="superqi-qr-box">
+            <div class="superqi-qr-head">
+              <strong>الدفع عبر SuperQi — مكتب اليمان للموبايل</strong>
+              <span class="form-hint">امسح الرمز من تطبيق كي / SuperQi وحوّل المبلغ المطلوب: <strong id="superqi-amount-copy">0 IQD</strong></span>
+            </div>
+            <div class="superqi-qr-img-wrap">
+              <img src="assets/images/superqi-qr.png" alt="رمز QR للدفع عبر SuperQi لمكتب اليمان للموبايل" class="superqi-qr-img" />
+            </div>
+            <div class="superqi-qr-steps">
+              <div>1. احفظ صورة الرمز أو امسحه مباشرة من تطبيق <strong>SuperQi / كي</strong>.</div>
+              <div>2. حوّل المبلغ المطلوب تماماً وأخذ لقطة شاشة لإيصال التحويل.</div>
+              <div>3. أرسل الإيصال مع رقم الطلب عبر واتساب ليتم تأكيد طلبك وبدء التنفيذ.</div>
+            </div>
+            <div class="superqi-qr-actions">
+              <a href="assets/images/superqi-qr.png" download="superqi-alyaman-qr.png" class="btn btn-outline btn-sm">
+                حفظ صورة الرمز (QR)
+              </a>
+              <a id="superqi-wa-receipt" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">
+                إرسال إيصال التحويل عبر واتساب
+              </a>
+            </div>
+            <p class="form-hint" style="margin-top:10px;text-align:center;">
+              لا يُعدّ الطلب مدفوعاً تلقائياً إلا بعد مراجعة المكتب لإيصال التحويل وتأكيده.
+            </p>
           </div>
 
           <div id="payment-message" class="hidden"></div>
 
           <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;">
             <button type="button" id="pay-proceed-btn" class="btn btn-gold btn-lg btn-block">
-              المتابعة إلى بوابة الدفع الرسمية
+              تم التحويل عبر SuperQi — تسجيل الطلب بانتظار التأكيد
             </button>
             <button type="button" id="pay-skip-btn" class="btn btn-outline btn-block">
               تأكيد إرسال الطلب (بانتظار الدفع داخل المكتب / لاحقاً)

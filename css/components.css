@@ -458,6 +458,57 @@
   background: var(--gold-100);
 }
 
+.superqi-qr-box {
+  margin: 14px 0 18px;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  border: 2px solid #f5cc02;
+  background: #fffdf0;
+}
+
+.superqi-qr-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.superqi-qr-img-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.superqi-qr-img {
+  width: 100%;
+  max-width: 290px;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  background: #f5cc02;
+}
+
+.superqi-qr-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: var(--navy-900);
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.superqi-qr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
 /* Alerts & Badges */
 .alert {
   padding: 13px 16px;

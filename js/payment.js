@@ -21,33 +21,68 @@
     return;
   }
 
+  const settings = await window.YamanDB.getSettings();
+  const formattedAmount = window.YamanMain.formatIQD(order.total_amount);
+
   panelEl.classList.remove("hidden");
   document.getElementById("pay-order-number").textContent = order.order_number;
-  document.getElementById("pay-amount").textContent = window.YamanMain.formatIQD(order.total_amount);
+  document.getElementById("pay-amount").textContent = formattedAmount;
 
-  let selectedMethod = "mastercard";
-  document.querySelectorAll("[data-method]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-method]").forEach((b) => b.classList.remove("selected"));
-      btn.classList.add("selected");
-      selectedMethod = btn.getAttribute("data-method");
-    });
-  });
+  const amountCopyEl = document.getElementById("superqi-amount-copy");
+  if (amountCopyEl) amountCopyEl.textContent = formattedAmount;
 
+  const waReceiptEl = document.getElementById("superqi-wa-receipt");
+  if (waReceiptEl) {
+    const waText = `السلام عليكم، حوّلت المبلغ عبر SuperQi (سوبر كي)\nرقم الطلب: ${order.order_number}\nرقم الهاتف: ${phone}\nالمبلغ: ${formattedAmount}\n(سأرفق صورة إيصال التحويل للتأكيد)`;
+    waReceiptEl.href = window.YamanMain.toWaUrl(settings.whatsapp, waText);
+  }
+
+  const qrPanel = document.getElementById("superqi-qr-panel");
+  const proceedBtn = document.getElementById("pay-proceed-btn");
   const msgBox = document.getElementById("payment-message");
+
   const showMsg = (html, type = "warn") => {
     msgBox.className = `alert alert-${type}`;
     msgBox.innerHTML = html;
     msgBox.classList.remove("hidden");
   };
 
-  document.getElementById("pay-proceed-btn").addEventListener("click", async () => {
+  let selectedMethod = "superqi";
+  function syncMethodUI() {
+    msgBox.classList.add("hidden");
+    const isSuperQi = selectedMethod === "superqi";
+    if (qrPanel) qrPanel.classList.toggle("hidden", !isSuperQi);
+    proceedBtn.textContent = isSuperQi
+      ? "تم التحويل عبر SuperQi — تسجيل الطلب بانتظار التأكيد"
+      : "المتابعة إلى بوابة الدفع الرسمية";
+  }
+
+  document.querySelectorAll("[data-method]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-method]").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedMethod = btn.getAttribute("data-method");
+      syncMethodUI();
+    });
+  });
+
+  syncMethodUI();
+
+  proceedBtn.addEventListener("click", async () => {
     const gatewayUrl = (window.YAMAN_CONFIG?.PAYMENT_API_URL || "").trim();
     await window.YamanDB.setOrderPendingPayment(order.order_number, phone, selectedMethod);
 
+    if (selectedMethod === "superqi" && !gatewayUrl) {
+      showMsg(
+        `<strong>تم تسجيل طلبك بانتظار التأكيد:</strong> حالة الطلب الآن <strong>«بانتظار الدفع»</strong>. يرجى إرسال صورة إيصال التحويل عبر زر <strong>واتساب</strong> أعلاه حتى يتحقق المكتب من المبلغ ويؤكد الطلب.`,
+        "success"
+      );
+      return;
+    }
+
     if (!gatewayUrl) {
       showMsg(
-        `<strong>بوابة الدفع الإلكتروني غير مفعّلة بعد:</strong> تم تسجيل اختيارك (<strong>${selectedMethod === "mastercard" ? "Mastercard" : "SuperQi"}</strong>) وحالة الطلب الآن <strong>«بانتظار الدفع»</strong> — لا يتم اعتبار الطلب مدفوعاً حتى يتم تأكيد الدفع من مزود الخدمة الرسمي. يمكنك الضغط على الزر أدناه لعرض رقم الطلب أو التواصل مع المكتب.`,
+        `<strong>بوابة الدفع الإلكتروني غير مفعّلة بعد:</strong> تم تسجيل اختيارك (<strong>${selectedMethod === "mastercard" ? "Mastercard" : "SuperQi"}</strong>) وحالة الطلب الآن <strong>«بانتظار الدفع»</strong> — لا يتم اعتبار الطلب مدفوعاً حتى يتم تأكيد الدفع من مزود الخدمة الرسمي.`,
         "warn"
       );
       return;

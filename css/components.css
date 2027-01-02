@@ -42,6 +42,9 @@
 
 .btn-block {
   width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.45;
 }
 
 .btn-primary {
